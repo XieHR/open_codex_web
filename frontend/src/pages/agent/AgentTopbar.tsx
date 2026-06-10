@@ -262,10 +262,6 @@ export function AgentTopbar({
                 </div>
               </div>
             </section>
-            <button type="button" className="agent-account-logout-row" disabled={loggingOut} onClick={handleLogout}>
-              <span aria-hidden="true">↪</span>
-              {loggingOut ? '退出中' : '退出登录'}
-            </button>
             <section className="agent-interface-section">
               <div className="agent-interface-summary">
                 <div>
@@ -291,9 +287,8 @@ export function AgentTopbar({
             {portStatusError ? (
               <p className="agent-port-error">{portStatusError}</p>
             ) : failedChecks.length ? (
-              <>
-                <div className="agent-port-list">
-                  {failedChecks.map(item => (
+              <div className="agent-port-list">
+                {failedChecks.map(item => (
                   <div className={`agent-port-row ${item.ok ? 'ok' : 'bad'}`} key={`${item.group}:${item.name}:${item.target}`}>
                     <span className="agent-port-row-dot" />
                     <div>
@@ -302,23 +297,15 @@ export function AgentTopbar({
                     </div>
                     <em>{item.required ? '异常' : '警告'}</em>
                   </div>
-                  ))}
-                </div>
-                <p className="agent-port-check-note is-bad">
-                  {`检测到 ${failedChecks.length} 个功能接口异常`}
-                  {checkedAtLabel ? ` · ${checkedAtLabel}` : ''}
-                </p>
-              </>
+                ))}
+              </div>
             ) : (
-              portStatusLoading ? <p>正在统一检测功能接口...</p> : (
-                portStatus ? (
-                  <p className="agent-port-check-note is-ok">
-                    {`全部 ${totalChecks - skippedChecks.length} 个已执行接口正常`}
-                    {skippedChecks.length ? `，${skippedChecks.length} 个跳过` : ''}
-                  </p>
-                ) : null
-              )
+              null
             )}
+            <button type="button" className="agent-account-logout-row" disabled={loggingOut} onClick={handleLogout}>
+              <span aria-hidden="true">↪</span>
+              {loggingOut ? '退出中' : '退出登录'}
+            </button>
           </div>
         ) : null}
       </div>

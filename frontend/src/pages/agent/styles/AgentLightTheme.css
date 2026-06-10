@@ -160,6 +160,34 @@
   border-bottom-color: rgba(0, 0, 0, 0.07);
 }
 
+.agent-page.is-light-theme .agent-interface-section {
+  border-bottom-color: rgba(0, 0, 0, 0.07);
+}
+
+.agent-page.is-light-theme .agent-interface-summary {
+  border-color: rgba(0, 122, 255, 0.18);
+  background: transparent;
+}
+
+.agent-page.is-light-theme .agent-interface-summary strong {
+  color: var(--light-text);
+}
+
+.agent-page.is-light-theme .agent-interface-summary span {
+  color: var(--light-text-muted);
+}
+
+.agent-page.is-light-theme .agent-interface-refresh {
+  border-color: rgba(0, 122, 255, 0.22);
+  background: transparent;
+  color: #0066cc;
+}
+
+.agent-page.is-light-theme .agent-interface-refresh:hover:not(:disabled) {
+  border-color: rgba(0, 122, 255, 0.34);
+  background: rgba(0, 122, 255, 0.07);
+}
+
 .agent-page.is-light-theme .agent-port-mode-row,
 .agent-page.is-light-theme .agent-port-row,
 .agent-page.is-light-theme .agent-progress-popover section,
@@ -199,7 +227,7 @@
 
 .agent-page.is-light-theme .agent-account-logout-row {
   color: #ff3b30;
-  background: rgba(255, 255, 255, 0.96);
+  background: transparent;
 }
 
 .agent-page.is-light-theme .agent-account-logout-row:hover:not(:disabled) {
@@ -772,6 +800,16 @@
   border-color: rgba(0, 0, 0, 0.08);
   background: rgba(255, 255, 255, 0.84);
   color: var(--light-text);
+}
+
+.agent-page.is-light-theme .agent-port-row.bad {
+  border-color: rgba(217, 75, 61, 0.18);
+  background: rgba(217, 75, 61, 0.055);
+}
+
+.agent-page.is-light-theme .agent-port-row.ok {
+  border-color: rgba(15, 127, 86, 0.16);
+  background: rgba(15, 127, 86, 0.045);
 }
 
 .agent-page.is-light-theme .agent-port-row span:not(.agent-port-row-dot) {
