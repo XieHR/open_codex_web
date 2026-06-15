@@ -36,7 +36,7 @@ Common fields:
 | `frontend.strictPort` | Whether Vite must use the configured port. Keeping this `true` avoids port drift. |
 | `workspace.templateDir` | Template/input data root, for example `open_codex_web/data/input_data`. |
 | `workspace.filesystemGroup` | Filesystem group applied to workspace files where possible. Use a group that the backend user belongs to. |
-| `workspace.usersRoot` | Per-user workspace root, for example `/data/lbk/codex_web/data/users`. Legacy `auth.usersDir` is still supported as a fallback. |
+| `workspace.usersRoot` | Per-user workspace root, for example `/data/open-codex-web/users`. Legacy `auth.usersDir` is still supported as a fallback. |
 | `workspace.rpcHost` / `workspace.rpcPort` | FreeCAD remote RPC settings. |
 | `tools.remoteDesktopLauncher` | Shared launcher used by `/api/remote-tools/ensure-desktops` for FreeCAD and ParaView. |
 | `tools.cad/paraview/comsol.displayNum` | X display used by each remote GUI tool, such as `:1`, `:2`, or `:32`. |
@@ -49,6 +49,24 @@ Common fields:
 | `whisper.*` | Speech-to-text settings. Keep placeholders or set values to `null` if speech is not needed. |
 | `cosyvoice.*` | TTS service settings. Keep placeholders or set values to `null` if speech playback is not needed. |
 | `logging.*` | Log level, log file, and console output settings. |
+
+## Architecture And Release Boundaries
+
+The repository keeps the existing `frontend/` and `backend/` app entry points. External runtimes are separated by resource model:
+
+- shared services: speech workers such as Whisper and CosyVoice.
+- session instances: GUI/noVNC stateful tools such as FreeCAD and ParaView.
+- job resource pools: COMSOL `mphserver`, 42 build/run, and heavy simulation jobs.
+
+See:
+
+- `docs/architecture/project-structure.md`
+- `docs/architecture/runtime-resource-model.md`
+- `docs/architecture/comsol-mphserver-providers.md`
+- `docs/release/release-checklist.md`
+- `docs/release/hpc-deployment-notes.md`
+
+The current `start_remote_gui_tools.sh` and host launchers remain as the legacy compatibility path. Future deployments can start the app with `compose.yaml` and inspect optional runtime profile contracts in `compose.runtime.yaml`.
 
 ## Install Dependencies
 

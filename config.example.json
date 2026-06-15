@@ -1,17 +1,17 @@
 {
   "openai": {
-    "apiKey": "xxx",
-    "baseUrl": "https://token.satlab.sbs/v1",
-    "model": "gpt-5.5",
-    "modelProvider": "nexahub",
-    "modelProviderName": "NexaHub",
+    "apiKey": "sk-your-api-key",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "replace-with-codex-model",
+    "modelProvider": "openai",
+    "modelProviderName": "OpenAI",
     "wireApi": "responses",
     "supportsWebsockets": false
   },
   "chatModel": {
-    "apiKey": "xxx",
-    "baseUrl": "http://10.110.34.83:4000/v1",
-    "model": "Qwen3.6",
+    "apiKey": "sk-your-api-key",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "replace-with-chat-model",
     "modelReasoningEffort": "low",
     "approvalPolicy": "never",
     "sandboxMode": "read-only",
@@ -37,7 +37,7 @@
   },
   "frontend": {
     "host": "0.0.0.0",
-    "publicHost": "10.110.10.11",
+    "publicHost": "localhost",
     "port": 5274,
     "httpsPort": 5275,
     "strictPort": true
@@ -88,24 +88,24 @@
     }
   },
   "whisper": {
-    "modelPath": "/data/llm_models/Whisper/ggml-large-v3-turbo.bin",
+    "modelPath": "/models/whisper/ggml-large-v3-turbo.bin",
     "ffmpegBin": "ffmpeg",
-    "cudaVisibleDevices": "1",
+    "cudaVisibleDevices": "0",
     "defaultLanguage": "zh-en"
   },
   "cosyvoice": {
-    "apiUrl": "http://127.0.0.1:50000/inference_zero_shot",
-    "promptText": "You are a helpful assistant.<|endofprompt|>希望你以后能够做的比我还好呦。",
+    "apiUrl": "http://localhost:50000/inference_zero_shot",
+    "promptText": "You are a helpful assistant.<|endofprompt|>Please respond clearly.",
     "streamCacheTtlMs": 600000,
     "streamCacheMaxItems": 64,
     "ttsMaxTextLength": 5000
   },
   "workflowAgents": {
-    "contractDir": "xxx",
+    "contractDir": "./data/contracts",
     "plannerMode": "codex",
-    "plannerModel": "gpt-5.5",
+    "plannerModel": "replace-with-planner-model",
     "plannerReasoningEffort": "high",
-    "plannerWorkingDirectory": "xxx",
+    "plannerWorkingDirectory": ".",
     "plannerTimeoutMs": 120000,
     "plannerSandboxMode": "read-only",
     "plannerSkipGitRepoCheck": true
@@ -115,16 +115,16 @@
       "catalog": {
         "db": "components_db",
         "user": "postgres",
-        "password": "xxx",
-        "host": "10.110.10.101",
+        "password": "replace-me",
+        "host": "catalog-db.example.internal",
         "port": "5432",
         "recallLimitPerComponent": 80
       },
       "reliability": {
         "db": "satllm_db",
         "user": "postgres",
-        "password": "xxx",
-        "host": "10.110.10.101",
+        "password": "replace-me",
+        "host": "reliability-db.example.internal",
         "port": "5432",
         "schema": "staging",
         "limitPerComponent": 5
@@ -137,9 +137,9 @@
     "alsoStdout": true
   },
   "workspace": {
-    "templateDir": "xxx",
-    "usersRoot": "xxx",
-    "filesystemGroup": "xieteam",
+    "templateDir": "./data/input_data",
+    "usersRoot": "./data/users",
+    "filesystemGroup": "users",
     "rpcHost": "localhost",
     "rpcPort": 9877,
     "componentInfoMaxStepSizeMb": 5,

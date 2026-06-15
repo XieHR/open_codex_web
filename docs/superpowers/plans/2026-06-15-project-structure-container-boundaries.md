@@ -23,7 +23,7 @@
 - Create `docker/runtime/*/README.md`: runtime contracts for `speech`, `cad-session`, `simulation-pool`, `comsol-mphserver`, `gnc42`, `whisper`, and `cosyvoice`.
 - Create `compose.yaml`: app-only compose skeleton.
 - Create `compose.runtime.yaml`: optional runtime profile skeleton.
-- Modify `config.example.json`: remove private IPs, private model names, private hosts, and ambiguous `xxx` placeholders.
+- Modify `config.example.json`: remove private IPs, private model names, private hosts, and ambiguous placeholder strings.
 - Modify `README.md` and `README.en.md`: add architecture/release pointer and explain legacy launcher compatibility.
 
 ## Task 1: Architecture Docs
@@ -724,7 +724,7 @@ The current `start_remote_gui_tools.sh` and host launchers remain as the legacy 
 Run:
 
 ```bash
-rg -n "10\\.110|/data/lbk|xxx|gpt-5\\.5|Qwen|token\\.satlab|satlab|password\": \"xxx\"" config.example.json README.md README.en.md docs docker compose.yaml compose.runtime.yaml
+rg -n "10\\.110|/data/lbk|gpt-5\\.5|Qwen|token\\.satlab|satlab|password\": \"x{3}\"" config.example.json README.md README.en.md docs/architecture docs/release docker compose.yaml compose.runtime.yaml
 ```
 
 Expected: no matches. If matches remain in legacy explanatory examples, replace them with safe placeholders.

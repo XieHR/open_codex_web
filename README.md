@@ -36,7 +36,7 @@ cp config.example.json config.json
 | `frontend.strictPort` | 是否要求 Vite 只使用配置端口，建议保持 `true`，避免端口漂移。 |
 | `workspace.templateDir` | 示例输入/工作区模板根目录，例如 `open_codex_web/data/input_data`。 |
 | `workspace.filesystemGroup` | 创建/写入工作区文件时尝试设置的文件系统组；应配置为运行后端用户所属的组。 |
-| `workspace.usersRoot` | 用户工作区根目录，例如 `/data/lbk/codex_web/data/users`；旧字段 `auth.usersDir` 仍作为兼容 fallback。 |
+| `workspace.usersRoot` | 用户工作区根目录，例如 `/data/open-codex-web/users`；旧字段 `auth.usersDir` 仍作为兼容 fallback。 |
 | `workspace.rpcHost` / `workspace.rpcPort` | FreeCAD 远程 RPC 配置。 |
 | `tools.remoteDesktopLauncher` | 后端 `/api/remote-tools/ensure-desktops` 启动 FreeCAD/ParaView 远程桌面的统一 launcher。 |
 | `tools.cad/paraview/comsol.displayNum` | 远程 GUI 工具使用的 X display，例如 `:1`、`:2`、`:32`。 |
@@ -49,6 +49,24 @@ cp config.example.json config.json
 | `whisper.*` | 语音转写相关配置；不用语音功能时可以保留占位值或设为 `null`。 |
 | `cosyvoice.*` | TTS 服务配置；不用语音播报时可以保留占位值或设为 `null`。 |
 | `logging.*` | 日志级别、日志文件和是否输出到控制台。 |
+
+## 架构与发布边界
+
+当前仓库保留既有 `frontend/` 和 `backend/` 应用入口。外部运行时按资源模型逐步隔离：
+
+- shared services：Whisper/CosyVoice 等语音运行时 worker。
+- session instances：FreeCAD、ParaView 这类带 GUI/noVNC 状态的会话。
+- job resource pools：COMSOL `mphserver`、42 build/run 和重仿真任务。
+
+详细设计见：
+
+- `docs/architecture/project-structure.md`
+- `docs/architecture/runtime-resource-model.md`
+- `docs/architecture/comsol-mphserver-providers.md`
+- `docs/release/release-checklist.md`
+- `docs/release/hpc-deployment-notes.md`
+
+当前 `start_remote_gui_tools.sh` 和本机 launcher 仍作为 legacy 兼容路径保留。后续部署可以通过 `compose.yaml` 启动主应用，通过 `compose.runtime.yaml` 查看可选 runtime profile 的资源契约。
 
 ## 安装依赖
 
