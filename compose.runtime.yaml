@@ -1,0 +1,47 @@
+services:
+  whisper-runtime:
+    image: open-codex-web/whisper-runtime:placeholder
+    profiles: ["speech"]
+    volumes:
+      - whisper-models:/models
+    deploy:
+      resources:
+        reservations:
+          devices: []
+
+  cosyvoice-runtime:
+    image: open-codex-web/cosyvoice-runtime:placeholder
+    profiles: ["speech"]
+    volumes:
+      - cosyvoice-models:/models
+      - cosyvoice-audio:/audio
+
+  freecad-session:
+    image: open-codex-web/freecad-session:placeholder
+    profiles: ["cad-session"]
+    volumes:
+      - ocw-workspaces:/workspaces
+    ports:
+      - "${FREECAD_NOVNC_PORT:-6080}:6080"
+      - "${FREECAD_RPC_PORT:-9877}:9877"
+
+  paraview-session:
+    image: open-codex-web/paraview-session:placeholder
+    profiles: ["cad-session"]
+    volumes:
+      - ocw-workspaces:/workspaces
+    ports:
+      - "${PARAVIEW_NOVNC_PORT:-6081}:6081"
+
+  gnc42-runner:
+    image: open-codex-web/gnc42-runner:placeholder
+    profiles: ["simulation-pool"]
+    volumes:
+      - ocw-workspaces:/workspaces
+
+volumes:
+  whisper-models:
+  cosyvoice-models:
+  cosyvoice-audio:
+  ocw-workspaces:
+    external: true

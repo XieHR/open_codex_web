@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/app/backend.Dockerfile
+    environment:
+      BACKEND_PORT: ${BACKEND_PORT:-3102}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ocw-workspaces:/data/open-codex-web/workspaces
+      - ocw-logs:/app/backend/logs
+    ports:
+      - "${BACKEND_PORT:-3102}:${BACKEND_PORT:-3102}"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/app/frontend.Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  ocw-workspaces:
+  ocw-logs:
