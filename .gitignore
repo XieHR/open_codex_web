@@ -22,6 +22,7 @@ cad_sim_agents
 codex_agent
 .codex
 .agents
+.superpowers/
 
 __pycache__/
 *.py[cod]
