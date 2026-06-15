@@ -32,6 +32,8 @@ Job resource pools are expensive and must be queued or leased:
 
 They need a job registry, resource leases, heartbeat, timeout cleanup, global concurrency limits, and result/log collection.
 
+The `runtime` config block captures the intended provider and basic resource limits for these categories. Expensive services can be external fixed pools instead of local processes; for example, COMSOL `mphserver` endpoints can be listed under `runtime.comsol.fixedPool.endpoints`.
+
 ## First Implementation Scope
 
-The first implementation documents this model and creates compose/runtime skeletons. It does not implement a broker, session manager, or scheduler adapter.
+The first implementation documents this model and creates compose/runtime skeletons. The second pass adds normalized runtime config metadata. It does not implement a broker, session manager, or scheduler adapter.

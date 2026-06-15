@@ -11,6 +11,8 @@ COMSOL should be accessed through a provider contract. The application should no
 | `fixed-pool` | Admin-managed servers | Backend leases one endpoint from a configured pool |
 | `hpc-scheduler` | HPC deployment | Broker submits scheduler job and connects to allocated `mphserver` |
 
+Use `fixed-pool` when COMSOL `mphserver` already runs on other hosts. Those addresses can be represented in `runtime.comsol.fixedPool.endpoints`, such as `comsol-a.example.internal:2036`.
+
 ## Broker Contract
 
 A future runtime broker should track:
@@ -39,3 +41,5 @@ Open Codex Web backend
 Prefer shared filesystem workspace access. If shared storage is unavailable, use explicit staging and result sync.
 
 Do not model HPC COMSOL as a runnable compose service. Compose can document local/container providers only.
+
+`config.runtime.comsol` is currently provider metadata. It is not a broker implementation yet, and existing compatibility routes continue using `tools.comsol` until the broker/provider adapter is added.

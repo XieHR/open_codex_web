@@ -24,3 +24,7 @@
 ## Remote Tool APIs
 
 `backend/src/system/remoteTools.routes.ts` is the current compatibility layer for host launchers. Future work should route expensive runtimes through a resource broker while keeping API semantics stable.
+
+## Runtime Config Boundary
+
+`config.runtime` now records provider metadata for speech workers, CAD sessions, COMSOL, and 42-style simulation jobs. It is a compatibility boundary for future broker work; current routes still use the existing `whisper`, `cosyvoice`, and `tools` settings for behavior.

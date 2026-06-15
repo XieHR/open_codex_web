@@ -3,6 +3,10 @@ import path from "path"
 import { fileURLToPath } from "url"
 
 export type LogLevel = "debug" | "info" | "warn" | "error"
+export type RuntimeSpeechMode = "local" | "service"
+export type RuntimeSessionProvider = "local-process" | "container" | "fixed-pool"
+export type RuntimeJobProvider = RuntimeSessionProvider | "hpc-scheduler"
+export type RuntimeHpcEndpointAccess = "direct" | "ssh-tunnel" | "reverse-tunnel"
 
 export interface AppConfig {
   auth: {
@@ -82,6 +86,56 @@ export interface AppConfig {
     }
     gnc: {
       url: string | null
+    }
+  }
+  runtime: {
+    speech: {
+      whisper: {
+        mode: RuntimeSpeechMode
+        serviceUrl: string | null
+        maxConcurrency: number
+      }
+      cosyvoice: {
+        mode: RuntimeSpeechMode
+        serviceUrl: string | null
+        maxConcurrency: number
+      }
+    }
+    sessions: {
+      freecad: {
+        provider: RuntimeSessionProvider
+        maxPerUser: number
+        globalMax: number
+        idleTtlMs: number
+      }
+      paraview: {
+        provider: RuntimeSessionProvider
+        maxPerUser: number
+        globalMax: number
+        idleTtlMs: number
+      }
+    }
+    comsol: {
+      provider: RuntimeJobProvider
+      maxConcurrency: number
+      leaseTtlMs: number
+      fixedPool: {
+        endpoints: string[]
+      }
+      hpcScheduler: {
+        scheduler: string | null
+        submitCommand: string | null
+        statusCommand: string | null
+        cancelCommand: string | null
+        endpointAccess: RuntimeHpcEndpointAccess | null
+      }
+    }
+    simulation: {
+      gnc42: {
+        provider: RuntimeJobProvider
+        maxConcurrency: number
+        leaseTtlMs: number
+      }
     }
   }
   workspace: {
@@ -221,6 +275,24 @@ function optionalNumber(value: unknown, field: string): number | null {
   return numeric
 }
 
+function optionalRecord(value: unknown, field: string): Record<string, unknown> {
+  if (value == null) return {}
+  if (typeof value !== "object" || Array.isArray(value)) die(`${field} 必须是对象。`)
+  return value as Record<string, unknown>
+}
+
+function optionalStringArray(value: unknown, field: string, fallback: string[]): string[] {
+  if (value == null) return fallback
+  if (!Array.isArray(value)) die(`${field} 必须是字符串数组。`)
+
+  return value.map((item, index) => {
+    if (typeof item !== "string") die(`${field} 必须是字符串数组。`)
+    const trimmed = item.trim()
+    if (!trimmed) die(`${field}[${index}] 不能为空字符串。`)
+    return trimmed
+  })
+}
+
 function positiveInteger(value: unknown, field: string, fallback: number): number {
   const numeric = optionalNumber(value, field)
   if (numeric == null) return fallback
@@ -235,6 +307,91 @@ function requiredPositiveInteger(value: unknown, field: string): number {
   const integer = Math.trunc(numeric)
   if (integer <= 0) die(`${field} 必须是正整数。`)
   return integer
+}
+
+function normalizeRuntimeConfig(value: unknown): AppConfig["runtime"] {
+  const runtime = optionalRecord(value, "runtime")
+  const speech = optionalRecord(runtime.speech, "runtime.speech")
+  const whisper = optionalRecord(speech.whisper, "runtime.speech.whisper")
+  const cosyvoice = optionalRecord(speech.cosyvoice, "runtime.speech.cosyvoice")
+  const sessions = optionalRecord(runtime.sessions, "runtime.sessions")
+  const freecad = optionalRecord(sessions.freecad, "runtime.sessions.freecad")
+  const paraview = optionalRecord(sessions.paraview, "runtime.sessions.paraview")
+  const comsol = optionalRecord(runtime.comsol, "runtime.comsol")
+  const comsolFixedPool = optionalRecord(comsol.fixedPool, "runtime.comsol.fixedPool")
+  const comsolHpcScheduler = optionalRecord(comsol.hpcScheduler, "runtime.comsol.hpcScheduler")
+  const simulation = optionalRecord(runtime.simulation, "runtime.simulation")
+  const gnc42 = optionalRecord(simulation.gnc42, "runtime.simulation.gnc42")
+
+  const normalizeSpeechProvider = (
+    config: Record<string, unknown>,
+    field: string,
+    fallbackMode: RuntimeSpeechMode,
+  ) => ({
+    mode: optionalEnum(config.mode, `${field}.mode`, ["local", "service"] as const) ?? fallbackMode,
+    serviceUrl: optionalString(config.serviceUrl, `${field}.serviceUrl`),
+    maxConcurrency: positiveInteger(config.maxConcurrency, `${field}.maxConcurrency`, 1),
+  })
+
+  const normalizeSessionProvider = (
+    config: Record<string, unknown>,
+    field: string,
+  ) => ({
+    provider: optionalEnum(
+      config.provider,
+      `${field}.provider`,
+      ["local-process", "container", "fixed-pool"] as const,
+    ) ?? "local-process",
+    maxPerUser: positiveInteger(config.maxPerUser, `${field}.maxPerUser`, 1),
+    globalMax: positiveInteger(config.globalMax, `${field}.globalMax`, 4),
+    idleTtlMs: positiveInteger(config.idleTtlMs, `${field}.idleTtlMs`, 1000 * 60 * 30),
+  })
+
+  const normalizeJobProvider = (
+    config: Record<string, unknown>,
+    field: string,
+  ) => ({
+    provider: optionalEnum(
+      config.provider,
+      `${field}.provider`,
+      ["local-process", "container", "fixed-pool", "hpc-scheduler"] as const,
+    ) ?? "local-process",
+    maxConcurrency: positiveInteger(config.maxConcurrency, `${field}.maxConcurrency`, 1),
+    leaseTtlMs: positiveInteger(config.leaseTtlMs, `${field}.leaseTtlMs`, 1000 * 60 * 60),
+  })
+
+  const normalizedComsol = normalizeJobProvider(comsol, "runtime.comsol")
+
+  return {
+    speech: {
+      whisper: normalizeSpeechProvider(whisper, "runtime.speech.whisper", "local"),
+      cosyvoice: normalizeSpeechProvider(cosyvoice, "runtime.speech.cosyvoice", "service"),
+    },
+    sessions: {
+      freecad: normalizeSessionProvider(freecad, "runtime.sessions.freecad"),
+      paraview: normalizeSessionProvider(paraview, "runtime.sessions.paraview"),
+    },
+    comsol: {
+      ...normalizedComsol,
+      fixedPool: {
+        endpoints: optionalStringArray(comsolFixedPool.endpoints, "runtime.comsol.fixedPool.endpoints", []),
+      },
+      hpcScheduler: {
+        scheduler: optionalString(comsolHpcScheduler.scheduler, "runtime.comsol.hpcScheduler.scheduler"),
+        submitCommand: optionalString(comsolHpcScheduler.submitCommand, "runtime.comsol.hpcScheduler.submitCommand"),
+        statusCommand: optionalString(comsolHpcScheduler.statusCommand, "runtime.comsol.hpcScheduler.statusCommand"),
+        cancelCommand: optionalString(comsolHpcScheduler.cancelCommand, "runtime.comsol.hpcScheduler.cancelCommand"),
+        endpointAccess: optionalEnum(
+          comsolHpcScheduler.endpointAccess,
+          "runtime.comsol.hpcScheduler.endpointAccess",
+          ["direct", "ssh-tunnel", "reverse-tunnel"] as const,
+        ),
+      },
+    },
+    simulation: {
+      gnc42: normalizeJobProvider(gnc42, "runtime.simulation.gnc42"),
+    },
+  }
 }
 
 export function loadConfig(): AppConfig {
@@ -382,6 +539,7 @@ export function loadConfig(): AppConfig {
     frontend: {
       ...frontendConfig,
     },
+    runtime: normalizeRuntimeConfig(cfg.runtime),
     tools: {
       remoteDesktopLauncher: optionalString(tools.remoteDesktopLauncher, "tools.remoteDesktopLauncher")
         ?? die("tools.remoteDesktopLauncher 未设置。"),

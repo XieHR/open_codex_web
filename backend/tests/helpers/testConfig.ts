@@ -66,6 +66,56 @@ export function createTestConfig(overrides: Partial<AppConfig> = {}): AppConfig 
       host: "127.0.0.1",
       port: 0,
     },
+    runtime: {
+      speech: {
+        whisper: {
+          maxConcurrency: 1,
+          mode: "local",
+          serviceUrl: null,
+        },
+        cosyvoice: {
+          maxConcurrency: 1,
+          mode: "service",
+          serviceUrl: null,
+        },
+      },
+      sessions: {
+        freecad: {
+          globalMax: 4,
+          idleTtlMs: 1000 * 60 * 30,
+          maxPerUser: 1,
+          provider: "local-process",
+        },
+        paraview: {
+          globalMax: 4,
+          idleTtlMs: 1000 * 60 * 30,
+          maxPerUser: 1,
+          provider: "local-process",
+        },
+      },
+      comsol: {
+        fixedPool: {
+          endpoints: [],
+        },
+        hpcScheduler: {
+          cancelCommand: null,
+          endpointAccess: null,
+          scheduler: null,
+          statusCommand: null,
+          submitCommand: null,
+        },
+        leaseTtlMs: 1000 * 60 * 60,
+        maxConcurrency: 1,
+        provider: "local-process",
+      },
+      simulation: {
+        gnc42: {
+          leaseTtlMs: 1000 * 60 * 60,
+          maxConcurrency: 1,
+          provider: "local-process",
+        },
+      },
+    },
     tools: {
       remoteDesktopLauncher: "/bin/true",
       cad: {
@@ -122,6 +172,33 @@ export function createTestConfig(overrides: Partial<AppConfig> = {}): AppConfig 
     logging: { ...config.logging, ...overrides.logging },
     openai: { ...config.openai, ...overrides.openai },
     chatModel: { ...config.chatModel, ...overrides.chatModel },
+    runtime: {
+      ...config.runtime,
+      ...overrides.runtime,
+      speech: {
+        ...config.runtime.speech,
+        ...overrides.runtime?.speech,
+        whisper: { ...config.runtime.speech.whisper, ...overrides.runtime?.speech?.whisper },
+        cosyvoice: { ...config.runtime.speech.cosyvoice, ...overrides.runtime?.speech?.cosyvoice },
+      },
+      sessions: {
+        ...config.runtime.sessions,
+        ...overrides.runtime?.sessions,
+        freecad: { ...config.runtime.sessions.freecad, ...overrides.runtime?.sessions?.freecad },
+        paraview: { ...config.runtime.sessions.paraview, ...overrides.runtime?.sessions?.paraview },
+      },
+      comsol: {
+        ...config.runtime.comsol,
+        ...overrides.runtime?.comsol,
+        fixedPool: { ...config.runtime.comsol.fixedPool, ...overrides.runtime?.comsol?.fixedPool },
+        hpcScheduler: { ...config.runtime.comsol.hpcScheduler, ...overrides.runtime?.comsol?.hpcScheduler },
+      },
+      simulation: {
+        ...config.runtime.simulation,
+        ...overrides.runtime?.simulation,
+        gnc42: { ...config.runtime.simulation.gnc42, ...overrides.runtime?.simulation?.gnc42 },
+      },
+    },
     server: { ...config.server, ...overrides.server },
     tools: {
       ...config.tools,

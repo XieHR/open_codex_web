@@ -121,6 +121,12 @@ describe("loadConfig", () => {
     assert.equal(typeof config.server.port, "number")
     assert.equal(config.frontend.strictPort, true)
     assert.equal(config.tools.comsol.sudo, "sudo")
+    assert.equal(config.runtime.speech.whisper.mode, "local")
+    assert.equal(config.runtime.speech.cosyvoice.mode, "service")
+    assert.equal(config.runtime.comsol.provider, "local-process")
+    assert.equal(config.runtime.comsol.maxConcurrency, 1)
+    assert.equal(config.runtime.sessions.freecad.maxPerUser, 1)
+    assert.equal(config.runtime.simulation.gnc42.provider, "local-process")
     assert.equal(Array.isArray(config.server.corsOrigin) || typeof config.server.corsOrigin === "string", true)
   })
 
@@ -261,6 +267,86 @@ describe("loadConfig", () => {
     assert.equal(config.workspace.filePreviewMaxBytes, 123)
   })
 
+  it("normalizes runtime provider config for external services and resource pools", async () => {
+    const config = await loadConfigInChild({}, JSON.stringify(minimalConfig({
+      runtime: {
+        speech: {
+          whisper: {
+            maxConcurrency: 2,
+            mode: "service",
+            serviceUrl: " http://127.0.0.1:7001 ",
+          },
+          cosyvoice: {
+            maxConcurrency: "3",
+            mode: "service",
+            serviceUrl: "http://127.0.0.1:7002",
+          },
+        },
+        sessions: {
+          freecad: {
+            globalMax: 8,
+            idleTtlMs: 120000,
+            maxPerUser: 2,
+            provider: "container",
+          },
+          paraview: {
+            provider: "fixed-pool",
+          },
+        },
+        comsol: {
+          fixedPool: {
+            endpoints: [" mph-a.example.internal:2036 ", "mph-b.example.internal:2036"],
+          },
+          hpcScheduler: {
+            cancelCommand: "scancel",
+            endpointAccess: "ssh-tunnel",
+            scheduler: "slurm",
+            statusCommand: "squeue",
+            submitCommand: "sbatch",
+          },
+          leaseTtlMs: "7200000",
+          maxConcurrency: 4,
+          provider: "hpc-scheduler",
+        },
+        simulation: {
+          gnc42: {
+            leaseTtlMs: 1800000,
+            maxConcurrency: 2,
+            provider: "fixed-pool",
+          },
+        },
+      },
+    })))
+
+    assert.equal(config.runtime.speech.whisper.mode, "service")
+    assert.equal(config.runtime.speech.whisper.serviceUrl, "http://127.0.0.1:7001")
+    assert.equal(config.runtime.speech.whisper.maxConcurrency, 2)
+    assert.equal(config.runtime.speech.cosyvoice.mode, "service")
+    assert.equal(config.runtime.speech.cosyvoice.serviceUrl, "http://127.0.0.1:7002")
+    assert.equal(config.runtime.speech.cosyvoice.maxConcurrency, 3)
+    assert.equal(config.runtime.sessions.freecad.provider, "container")
+    assert.equal(config.runtime.sessions.freecad.maxPerUser, 2)
+    assert.equal(config.runtime.sessions.freecad.globalMax, 8)
+    assert.equal(config.runtime.sessions.freecad.idleTtlMs, 120000)
+    assert.equal(config.runtime.sessions.paraview.provider, "fixed-pool")
+    assert.equal(config.runtime.sessions.paraview.maxPerUser, 1)
+    assert.equal(config.runtime.comsol.provider, "hpc-scheduler")
+    assert.equal(config.runtime.comsol.maxConcurrency, 4)
+    assert.equal(config.runtime.comsol.leaseTtlMs, 7200000)
+    assert.equal(config.runtime.comsol.hpcScheduler.scheduler, "slurm")
+    assert.equal(config.runtime.comsol.hpcScheduler.submitCommand, "sbatch")
+    assert.equal(config.runtime.comsol.hpcScheduler.statusCommand, "squeue")
+    assert.equal(config.runtime.comsol.hpcScheduler.cancelCommand, "scancel")
+    assert.equal(config.runtime.comsol.hpcScheduler.endpointAccess, "ssh-tunnel")
+    assert.deepEqual(config.runtime.comsol.fixedPool.endpoints, [
+      "mph-a.example.internal:2036",
+      "mph-b.example.internal:2036",
+    ])
+    assert.equal(config.runtime.simulation.gnc42.provider, "fixed-pool")
+    assert.equal(config.runtime.simulation.gnc42.maxConcurrency, 2)
+    assert.equal(config.runtime.simulation.gnc42.leaseTtlMs, 1800000)
+  })
+
   it("normalizes explicit CORS origins from strings and arrays", async () => {
     const stringCors = await loadConfigInChild({}, JSON.stringify(minimalConfig({
       server: {
@@ -336,6 +422,12 @@ describe("loadConfig", () => {
       [minimalConfig({ tools: { cad: { launcher: "/bin/true" }, comsol: {}, paraview: {}, remoteDesktopLauncher: "/bin/true" } }), /tools\.cad\.displayNum 未设置/u],
       [minimalConfig({ workspace: { rpcPort: 65000 } }), /workspace\.rpcHost 未设置/u],
       [minimalConfig({ workspace: { rpcHost: "127.0.0.1" } }), /workspace\.rpcPort 未设置/u],
+      [minimalConfig({ runtime: { speech: { whisper: { mode: "remote" } } } }), /runtime\.speech\.whisper\.mode 必须是以下值之一/u],
+      [minimalConfig({ runtime: { speech: { whisper: { maxConcurrency: 0 } } } }), /runtime\.speech\.whisper\.maxConcurrency 必须是正整数/u],
+      [minimalConfig({ runtime: { sessions: { freecad: { provider: "hpc-scheduler" } } } }), /runtime\.sessions\.freecad\.provider 必须是以下值之一/u],
+      [minimalConfig({ runtime: { comsol: { provider: "bad-provider" } } }), /runtime\.comsol\.provider 必须是以下值之一/u],
+      [minimalConfig({ runtime: { comsol: { fixedPool: { endpoints: "mph-a:2036" } } } }), /runtime\.comsol\.fixedPool\.endpoints 必须是字符串数组/u],
+      [minimalConfig({ runtime: { comsol: { hpcScheduler: { endpointAccess: "vpn" } } } }), /runtime\.comsol\.hpcScheduler\.endpointAccess 必须是以下值之一/u],
     ]
 
     for (const [configInput, message] of cases) {
